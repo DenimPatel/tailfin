@@ -132,6 +132,10 @@ export const messages = {
     cancelFlash: 'Anuluj zdjęcie błyskawicy',
     nextFlash: 'Sfotografuj następną błyskawicę',
   },
+  map: {
+    title: 'Mapa świata',
+    hint: 'Kliknij mapę, aby tam polecieć',
+  },
   notice: {
     saved: 'Zapisano w albumie',
     unavailable: 'Brak dostępu do pamięci lokalnej',

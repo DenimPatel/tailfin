@@ -129,6 +129,10 @@ export const messages = {
     cancelFlash: 'Cancel lightning shutter',
     nextFlash: 'Photograph the next flash',
   },
+  map: {
+    title: 'World map',
+    hint: 'Click the map to fly there',
+  },
   notice: {
     saved: 'Saved to album',
     unavailable: 'Local storage unavailable',

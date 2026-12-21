@@ -129,6 +129,10 @@ export const messages = {
     cancelFlash: '取消闪电抓拍',
     nextFlash: '拍下下一道闪电',
   },
+  map: {
+    title: '世界地图',
+    hint: '点击地图飞往该处',
+  },
   notice: {
     saved: '已保存到相册',
     unavailable: '本地存储不可用',

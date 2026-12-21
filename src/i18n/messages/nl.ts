@@ -133,6 +133,10 @@ export const messages = {
     cancelFlash: 'Bliksemfoto annuleren',
     nextFlash: 'Volgende bliksem vastleggen',
   },
+  map: {
+    title: 'Wereldkaart',
+    hint: 'Klik op de kaart om daarheen te vliegen',
+  },
   notice: {
     saved: 'In album opgeslagen',
     unavailable: 'Lokale opslag niet beschikbaar',

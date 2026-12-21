@@ -129,6 +129,10 @@ export const messages = {
     cancelFlash: '取消閃電快拍',
     nextFlash: '拍下下一道閃電',
   },
+  map: {
+    title: '世界地圖',
+    hint: '點擊地圖飛往該處',
+  },
   notice: {
     saved: '已儲存至相簿',
     unavailable: '無法使用本機儲存空間',

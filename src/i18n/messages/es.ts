@@ -132,6 +132,10 @@ export const messages = {
     cancelFlash: 'Cancelar captura de rayos',
     nextFlash: 'Capturar el siguiente rayo',
   },
+  map: {
+    title: 'Mapa del mundo',
+    hint: 'Haz clic en el mapa para volar allí',
+  },
   notice: {
     saved: 'Guardada en el álbum',
     unavailable: 'Almacenamiento local no disponible',
