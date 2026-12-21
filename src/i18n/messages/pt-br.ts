@@ -132,6 +132,10 @@ export const messages = {
     cancelFlash: 'Cancelar captura de raios',
     nextFlash: 'Fotografar o próximo raio',
   },
+  map: {
+    title: 'Mapa-múndi',
+    hint: 'Clique no mapa para voar até lá',
+  },
   notice: {
     saved: 'Foto salva no álbum',
     unavailable: 'Armazenamento local indisponível',

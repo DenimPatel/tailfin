@@ -132,6 +132,10 @@ export const messages = {
     cancelFlash: 'Annulla scatto sui fulmini',
     nextFlash: 'Fotografa il prossimo fulmine',
   },
+  map: {
+    title: 'Mappa del mondo',
+    hint: 'Fai clic sulla mappa per volare lì',
+  },
   notice: {
     saved: 'Foto salvata nell’album',
     unavailable: 'Archivio locale non disponibile',

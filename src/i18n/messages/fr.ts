@@ -133,6 +133,10 @@ export const messages = {
     cancelFlash: 'Annuler la capture d’éclair',
     nextFlash: 'Photographier le prochain éclair',
   },
+  map: {
+    title: 'Carte du monde',
+    hint: 'Cliquez sur la carte pour y voler',
+  },
   notice: {
     saved: 'Photo ajoutée à l’album',
     unavailable: 'Stockage local indisponible',

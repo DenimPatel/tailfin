@@ -129,6 +129,10 @@ export const messages = {
     cancelFlash: '稲妻の撮影を解除',
     nextFlash: '次の稲妻を撮影',
   },
+  map: {
+    title: '世界地図',
+    hint: '地図をクリックしてその場所へ飛ぶ',
+  },
   notice: {
     saved: 'アルバムに保存しました',
     unavailable: '端末に保存できません',

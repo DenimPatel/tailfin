@@ -129,6 +129,10 @@ export const messages = {
     cancelFlash: '번개 촬영 취소',
     nextFlash: '다음 번개 촬영',
   },
+  map: {
+    title: '세계 지도',
+    hint: '지도를 클릭하면 그곳으로 날아갑니다',
+  },
   notice: {
     saved: '앨범에 저장됨',
     unavailable: '기기에 저장할 수 없음',

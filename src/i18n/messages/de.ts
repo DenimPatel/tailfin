@@ -132,6 +132,10 @@ export const messages = {
     cancelFlash: 'Blitzauslöser deaktivieren',
     nextFlash: 'Nächsten Blitz aufnehmen',
   },
+  map: {
+    title: 'Weltkarte',
+    hint: 'Auf die Karte klicken, um dorthin zu fliegen',
+  },
   notice: {
     saved: 'Im Album gespeichert',
     unavailable: 'Lokaler Speicher nicht verfügbar',
