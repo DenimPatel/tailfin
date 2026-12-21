@@ -267,6 +267,8 @@ export function createInitialTelemetry(
     baroInHg: STD_BARO_INHG,
     activeWaypoint: spawn.waypointName,
     tourWaypointIndex: waypointIndexForRegion(initialRegion),
+    routeId: null,
+    routeFixIndex: null,
     lat: geoCenter.lat,
     lon: geoCenter.lon,
     locationLabel: spawn.label,
@@ -325,6 +327,8 @@ export interface TelemetryWriteInput {
   region: RegionPreset;
   activeWaypoint: string;
   tourWaypointIndex: number | null;
+  routeId?: string | null;
+  routeFixIndex?: number | null;
 }
 
 export function writeFlightTelemetry(
@@ -366,5 +370,7 @@ export function writeFlightTelemetry(
   telemetry.baroInHg = STD_BARO_INHG;
   telemetry.activeWaypoint = input.activeWaypoint;
   telemetry.tourWaypointIndex = input.tourWaypointIndex;
+  telemetry.routeId = input.routeId ?? null;
+  telemetry.routeFixIndex = input.routeFixIndex ?? null;
   return telemetry;
 }

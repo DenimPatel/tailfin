@@ -132,6 +132,16 @@ export const messages = {
   map: {
     title: '세계 지도',
     hint: '지도를 클릭하면 그곳으로 날아갑니다',
+    expand: '지도 확대',
+    close: '지도 닫기',
+    flyHere: '여기로 비행',
+    zoomIn: '확대',
+    zoomOut: '축소',
+  },
+  route: {
+    title: '비행 경로',
+    start: '이 경로 비행',
+    complete: '경로 완료',
   },
   notice: {
     saved: '앨범에 저장됨',

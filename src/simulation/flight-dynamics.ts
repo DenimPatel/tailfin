@@ -30,6 +30,7 @@ import {
   type FlightModelFactory,
   type MotionEnvironment,
   type MotionPose,
+  type RoutePoint,
 } from './flight-model';
 
 export interface CreateFlightDynamicsOptions {
@@ -76,6 +77,8 @@ export interface ExtendedFlightDynamicsHandle extends FlightDynamicsHandle {
   getAltitudeState(): AltitudeState;
   teleportToGlobalSpawn(opts: GlobalSpawnOptions): void;
   applyOriginShift(shiftX: number, shiftZ: number): void;
+  setRoute(points: readonly RoutePoint[] | null, routeId: string | null): void;
+  getRouteComplete(): boolean;
   getView(): FlightView;
   getMotion(): Readonly<MotionPose>;
   getGearState(): GearState;
@@ -407,6 +410,8 @@ export function createFlightDynamics(
     getAltitudeState: () => model.getAltitudeState(),
     teleportToGlobalSpawn,
     applyOriginShift,
+    setRoute: (points, routeId) => model.setRoute(points, routeId),
+    getRouteComplete: () => model.getRouteComplete(),
     getView: () => cameraRig.getView(cameraMode, aircraftPosition),
     getTelemetry: () => model.telemetry,
     getMotion: () => model.pose,

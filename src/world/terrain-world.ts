@@ -52,6 +52,7 @@ export interface GlobalTerrainWorldHandle extends TerrainWorldHandle {
   setGlobalOrigin(lat: number, lon: number, label?: string, heading?: number): void;
   rebaseOrigin(aircraftX: number, aircraftZ: number): OriginRebaseDelta | null;
   getGeoAtWorld(x: number, z: number): GeoCoord;
+  getWorldAtGeo(lat: number, lon: number): { x: number; z: number };
   getMaxElevationNear(x: number, z: number, radiusM?: number): number;
   setAltitudeMeters(altM: number): void;
 }
@@ -401,6 +402,7 @@ export function createTerrainWorld(options: TerrainWorldOptions = {}): GlobalTer
     setGlobalOrigin,
     rebaseOrigin,
     getGeoAtWorld: atlas.getGeoAtWorld,
+    getWorldAtGeo: atlas.getWorldAtGeo,
     getMaxElevationNear: atlas.getMaxElevationNear,
     setAltitudeMeters,
     sampleElevation: atlas.sampleElevation,

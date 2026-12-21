@@ -29,6 +29,7 @@ import {
   worldToGeo,
   type GeoTransform,
 } from '../geo-math';
+import { geoToWorld } from '../geo-inverse';
 import { RealEarthTileLoader } from './tile-streamer';
 import {
   BASE_DEM_SIZE,
@@ -85,6 +86,7 @@ export interface AtlasStreamerHandle {
   setGlobalOrigin(lat: number, lon: number, label?: string, heading?: number): void;
   rebaseOrigin(aircraftX: number, aircraftZ: number): OriginRebaseResult | null;
   getGeoAtWorld(x: number, z: number): { lat: number; lon: number };
+  getWorldAtGeo(lat: number, lon: number): { x: number; z: number };
   getMaxElevationNear(x: number, z: number, radiusM?: number): number;
   setAltitudeMeters(altM: number): void;
   sampleElevation(x: number, z: number): number;
@@ -487,6 +489,7 @@ export function createAtlasStreamer(init: AtlasStreamerInit): AtlasStreamerHandl
     setGlobalOrigin,
     rebaseOrigin,
     getGeoAtWorld: (x, z) => worldToGeo(geo, x, z),
+    getWorldAtGeo: (lat, lon) => geoToWorld(geo, lat, lon),
     getMaxElevationNear: (x, z, radiusM) =>
       sampleMaxElevationFromCascades(
         detailSlot,

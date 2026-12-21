@@ -1,12 +1,28 @@
 // @vitest-environment jsdom
 import { renderToStaticMarkup } from 'react-dom/server';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createLanguageSession } from '@/i18n/session';
 import { LanguageProvider } from '@/i18n/LanguageProvider';
-import { WorldMap, fromMapPoint, toMapPoint } from '@/ui/WorldMap';
+import { WorldMap, fromMapPoint, routeSegments, toMapPoint } from '@/ui/WorldMap';
+import { ExpandedMap } from '@/ui/ExpandedMap';
+import { findRoute } from '@/navigation';
 
 describe('World mini-map', () => {
+  beforeAll(() => {
+    // jsdom has no top layer or layout; the dialog uses the native popover attribute.
+    Object.assign(HTMLElement.prototype, {
+      showPopover() {},
+      hidePopover() {},
+      scrollIntoView() {},
+    });
+    Object.assign(Element.prototype, { getAnimations: () => [], checkVisibility: () => true });
+    document.head.append(
+      Object.assign(document.createElement('style'), {
+        textContent: '[popover] { display: block !important }',
+      }),
+    );
+  });
   afterEach(cleanup);
 
   it('projects lat/lon onto the 360 x 180 equirectangular canvas', () => {
@@ -118,5 +134,122 @@ describe('World mini-map', () => {
     const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
     map.dispatchEvent(escape);
     expect(escape.defaultPrevented).toBe(true);
+  });
+
+  it('draws the route polyline and marks the active fix', async () => {
+    const session = await createLanguageSession({
+      saved: 'en',
+      languages: ['en'],
+      save: () => true,
+    });
+    const route = findRoute('kbos-kjfk');
+    if (!route) throw new Error('missing route');
+    const html = renderToStaticMarkup(
+      <LanguageProvider session={session}>
+        <WorldMap
+          lat={42.36}
+          lon={-71}
+          headingDeg={0}
+          onFly={() => undefined}
+          route={route}
+          routeFixIndex={2}
+        />
+      </LanguageProvider>,
+    );
+    expect(routeSegments(route)).toHaveLength(1);
+    expect(html).toContain('tf-worldmap-route');
+    expect(html.match(/class="tf-worldmap-fix"/g)?.length).toBe(route.fixes.length - 1);
+    expect(html.match(/tf-worldmap-fix tf-worldmap-fix-active/g)?.length).toBe(1);
+    const active = route.fixes[2];
+    if (!active) throw new Error('missing fix');
+    const point = toMapPoint(active.lat, active.lon);
+    expect(html).toContain(`cx="${point.x}" cy="${point.y}"`);
+  });
+
+  it('splits a route leg that crosses the antimeridian', () => {
+    const route = {
+      id: 'wrap',
+      name: 'wrap',
+      from: 'A',
+      to: 'B',
+      cruiseAltM: 1000,
+      fixes: [
+        { id: 'A', lat: 0, lon: 170, kind: 'waypoint' as const },
+        { id: 'B', lat: 0, lon: -170, kind: 'waypoint' as const },
+      ],
+    };
+    const segments = routeSegments(route);
+    expect(segments).toHaveLength(2);
+    expect(segments[0]).toBe('M350 90 L360 90');
+    expect(segments[1]).toBe('M0 90 L10 90');
+  });
+
+  it('opens the expanded map from the expand button', async () => {
+    const session = await createLanguageSession({
+      saved: 'en',
+      languages: ['en'],
+      save: () => true,
+    });
+    const onExpand = vi.fn<() => void>();
+    render(
+      <LanguageProvider session={session}>
+        <WorldMap lat={0} lon={0} headingDeg={0} onFly={() => undefined} onExpand={onExpand} />
+      </LanguageProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Expand map' }));
+    expect(onExpand).toHaveBeenCalledTimes(1);
+  });
+
+  it('pins a point on the expanded map and flies there on confirm', async () => {
+    const session = await createLanguageSession({
+      saved: 'en',
+      languages: ['en'],
+      save: () => true,
+    });
+    const onFly = vi.fn<(lat: number, lon: number) => void>();
+    const onClose = vi.fn<() => void>();
+    render(
+      <LanguageProvider session={session}>
+        <ExpandedMap lat={0} lon={0} headingDeg={0} onFly={onFly} onClose={onClose} />
+      </LanguageProvider>,
+    );
+    const svg = document.querySelector('.tf-expanded-map-svg');
+    if (!svg) throw new Error('missing expanded map svg');
+    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 800,
+      bottom: 400,
+      width: 800,
+      height: 400,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    const fly = screen.getByRole('button', { name: 'Fly here' });
+    expect(fly.hasAttribute('disabled')).toBe(true);
+    fireEvent.pointerDown(svg, { clientX: 400, clientY: 200, pointerId: 1 });
+    fireEvent.pointerUp(svg, { clientX: 400, clientY: 200, pointerId: 1 });
+    expect(fly.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(fly);
+    expect(onFly).toHaveBeenCalledTimes(1);
+    expect(onFly).toHaveBeenCalledWith(expect.closeTo(0, 3), expect.closeTo(0, 3));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes the expanded map on Escape', async () => {
+    const session = await createLanguageSession({
+      saved: 'en',
+      languages: ['en'],
+      save: () => true,
+    });
+    const onClose = vi.fn<() => void>();
+    render(
+      <LanguageProvider session={session}>
+        <ExpandedMap lat={0} lon={0} headingDeg={0} onFly={() => undefined} onClose={onClose} />
+      </LanguageProvider>,
+    );
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalled();
   });
 });

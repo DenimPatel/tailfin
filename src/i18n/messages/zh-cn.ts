@@ -132,6 +132,16 @@ export const messages = {
   map: {
     title: '世界地图',
     hint: '点击地图飞往该处',
+    expand: '放大地图',
+    close: '关闭地图',
+    flyHere: '飞往这里',
+    zoomIn: '放大',
+    zoomOut: '缩小',
+  },
+  route: {
+    title: '飞行航线',
+    start: '飞这条航线',
+    complete: '航线完成',
   },
   notice: {
     saved: '已保存到相册',

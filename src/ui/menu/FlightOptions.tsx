@@ -31,6 +31,7 @@ import { FLIGHT_BUDGETS, QUALITY_LEVELS, type QualityStatus } from '@engine/core
 import type { FlightSettings, FlightRuntime, FlightTelemetry } from '@/contracts';
 import { Options, Range, SectionTitle, Toggle, artwork } from '../Controls';
 import { preferences } from '@/platform/storage/preferences';
+import { FLIGHT_ROUTES } from '@/navigation';
 
 export interface OptionProps {
   handle: FlightRuntime;
@@ -221,6 +222,26 @@ export function FlightOptions({
             value={vp.timeScale}
             onChange={(v) => viewportControls.setTimeScale(v)}
           />
+        </div>
+      </section>
+      <section className="tf-panel">
+        <SectionTitle title={t('route.title')} />
+        <div className="tf-field">
+          {FLIGHT_ROUTES.map((route) => (
+            <Button
+              key={route.id}
+              className="tf-action tf-secondary"
+              onClick={() => {
+                h.startRoute(route);
+                close();
+              }}
+            >
+              {route.name}
+              <kbd>
+                {route.from} → {route.to}
+              </kbd>
+            </Button>
+          ))}
         </div>
       </section>
       <section className="tf-panel">

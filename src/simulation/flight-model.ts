@@ -22,6 +22,13 @@ export interface MotionSpawn {
 }
 
 /** Live values are borrowed until the next command or step. Copy the pose to keep a sample. */
+/** A route fix in local world metres. */
+export interface RoutePoint {
+  readonly id: string;
+  readonly x: number;
+  readonly z: number;
+}
+
 export interface FlightModel {
   readonly pose: Readonly<MotionPose>;
   readonly telemetry: FlightTelemetry;
@@ -44,6 +51,8 @@ export interface FlightModel {
   spawn(options: MotionSpawn): void;
   applyOriginShift(shiftX: number, shiftZ: number): void;
   setAutopilot(enabled: boolean): void;
+  setRoute(points: readonly RoutePoint[] | null, routeId: string | null): void;
+  getRouteComplete(): boolean;
   setFlaps(flaps: number): void;
   setTargetAltitude(meters: number): number;
   getAltitudeState(): AltitudeState;

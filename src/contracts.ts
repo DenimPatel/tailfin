@@ -221,6 +221,8 @@ export interface FlightTelemetry {
   baroInHg: number;
   activeWaypoint: string;
   tourWaypointIndex: number | null;
+  routeId: string | null;
+  routeFixIndex: number | null;
   lat: number;
   lon: number;
   locationLabel: string;
@@ -494,6 +496,7 @@ export interface FlightRuntime extends FlightCommands, AircraftActionControls, H
   canWave(): boolean;
   wave(): boolean;
   startCourse(course: import('@/gameplay/timed-course').TimedCourse): void;
+  startRoute(route: import('@/navigation/routes.catalog').FlightRoute): void;
   getActivity(): import('@/gameplay/session').SessionStatus;
   endActivity(): void;
   beginCaptureTake(spanMeters: number): Promise<FlightMapCoverage>;
@@ -528,7 +531,8 @@ export type CockpitToastEvent =
   | { type: 'altitude'; selected: number; floor: number | null }
   | { type: 'weather'; id: WeatherPreset; tag: string }
   | { type: 'time'; id: TimeOfDayPresetId; elevation: number }
-  | { type: 'radio'; station: RadioStationId };
+  | { type: 'radio'; station: RadioStationId }
+  | { type: 'route'; name: string };
 
 export interface FlightEvents {
   onRadioState?: (status: RadioStatus) => void;

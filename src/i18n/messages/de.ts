@@ -135,6 +135,16 @@ export const messages = {
   map: {
     title: 'Weltkarte',
     hint: 'Auf die Karte klicken, um dorthin zu fliegen',
+    expand: 'Karte vergrößern',
+    close: 'Karte schließen',
+    flyHere: 'Hierhin fliegen',
+    zoomIn: 'Vergrößern',
+    zoomOut: 'Verkleinern',
+  },
+  route: {
+    title: 'Flugrouten',
+    start: 'Diese Route fliegen',
+    complete: 'Route abgeschlossen',
   },
   notice: {
     saved: 'Im Album gespeichert',

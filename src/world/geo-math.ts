@@ -226,11 +226,11 @@ export function isPolarLatitude(latDeg: number): boolean {
   return Math.abs(latDeg) > POLAR_FALLBACK_LAT;
 }
 
-function mercatorY(latRad: number): number {
+export function mercatorY(latRad: number): number {
   return (1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) * 0.5;
 }
 
-function polarLongitudeScale(lat: number): number {
+export function polarLongitudeScale(lat: number): number {
   return METERS_PER_LAT_DEG * Math.max(Math.cos(lat * DEG2RAD), 0.015);
 }
 

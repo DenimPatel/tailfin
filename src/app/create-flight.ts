@@ -13,6 +13,7 @@ import { createFlightQuality } from '@engine/core/flight-quality';
 import { createFleet } from '@/aircraft/fleet';
 import { flightTimeStep, MPS_TO_KT } from '@/simulation/flight-atmosphere';
 import { createTimedCourse } from '@/gameplay/timed-course';
+import { pollRouteComplete, routeLauncher } from './route-launch';
 import { preloadAircraft } from './preload-aircraft';
 import { createFlightActors } from './flight-actors';
 import { buildFlightLayerToggles } from './flight-layers';
@@ -273,6 +274,7 @@ export async function createFlight(
     const acPos = aircraft.position;
     const geo = subject === aircraft ? point : terrain.getGeoAtWorld(acPos.x, acPos.z);
     state.lastTelemetry = flightDynamics.getTelemetry();
+    pollRouteComplete(flightDynamics, callbacks, state.locationLabel);
     state.lastTelemetry.lat = geo.lat;
     state.lastTelemetry.lon = geo.lon;
     state.lastTelemetry.locationLabel = state.locationLabel;
@@ -515,6 +517,7 @@ export async function createFlight(
     },
     setAircraft,
     startCourse: (course) => session.start(createTimedCourse(course, session.point)),
+    startRoute: routeLauncher(director, terrain, flightDynamics),
     endActivity: () => session.endActivity(),
     getActivity: () => session.status,
     ...fleet.hangar,
