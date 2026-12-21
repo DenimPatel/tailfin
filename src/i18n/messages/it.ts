@@ -135,6 +135,16 @@ export const messages = {
   map: {
     title: 'Mappa del mondo',
     hint: 'Fai clic sulla mappa per volare lì',
+    expand: 'Ingrandisci mappa',
+    close: 'Chiudi mappa',
+    flyHere: 'Vola qui',
+    zoomIn: 'Ingrandisci',
+    zoomOut: 'Riduci',
+  },
+  route: {
+    title: 'Rotte di volo',
+    start: 'Volare questa rotta',
+    complete: 'Rotta completata',
   },
   notice: {
     saved: 'Foto salvata nell’album',

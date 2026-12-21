@@ -29,6 +29,7 @@ import type {
   MotionPose,
   MotionSpawn,
   MotionStep,
+  RoutePoint,
 } from './flight-model';
 const MAX_AUTOPILOT_BANK_RAD = 24 * DEG_TO_RAD;
 
@@ -41,6 +42,10 @@ export function createGuidedFlight(
   const selectable = hasAltitudeSelector(profile);
   const flapsEnabled = hasFlaps(profile);
   const tour = !profile.guidance || profile.guidance === 'tour';
+  let route: readonly RoutePoint[] | null = null;
+  let routeId: string | null = null;
+  let routeFixIndex = 0;
+  let routeComplete = false;
   const {
     getMaxElevationNear,
     initialRegion = 'swiss-alps',
@@ -157,11 +162,14 @@ export function createGuidedFlight(
       weather: telemetry.weather,
       inCloud: telemetry.inCloud,
       region: telemetry.region,
-      activeWaypoint:
-        tour && headingHoldRad === null
+      activeWaypoint: route
+        ? (route[routeFixIndex]?.id ?? telemetry.activeWaypoint)
+        : tour && headingHoldRad === null
           ? (waypoint?.name ?? telemetry.activeWaypoint)
           : telemetry.activeWaypoint,
       tourWaypointIndex: tour && headingHoldRad === null ? waypointIndex : null,
+      routeId,
+      routeFixIndex: route ? routeFixIndex : null,
     });
     if (profile.model !== 'fixed-wing') telemetry.stall = output.stalled ?? false;
   }
@@ -223,6 +231,8 @@ export function createGuidedFlight(
 
   function applyOriginShift(shiftX: number, shiftZ: number): void {
     driver.rebase?.(shiftX, shiftZ);
+    if (route)
+      route = route.map((point) => ({ id: point.id, x: point.x - shiftX, z: point.z - shiftZ }));
     if (tour && headingHoldRad === null) {
       headingHoldRad = driver.trackYawRad;
       telemetry.activeWaypoint = 'HDG';
@@ -250,7 +260,27 @@ export function createGuidedFlight(
   }
 
   function autopilotBank(): number | null {
-    if (!autopilot || !tour) return null;
+    if (!autopilot) return null;
+    if (route) {
+      const target = route[routeFixIndex];
+      if (!target) return 0;
+      const dx = target.x - pose.x;
+      const dz = target.z - pose.z;
+      const radius = driver.speedMps ** 2 / (GRAVITY * Math.tan(MAX_AUTOPILOT_BANK_RAD));
+      if (Math.hypot(dx, dz) < Math.max(2200, radius * 0.65)) {
+        if (routeFixIndex >= route.length - 1) {
+          route = null;
+          routeId = null;
+          routeFixIndex = 0;
+          routeComplete = true;
+          return 0;
+        }
+        routeFixIndex += 1;
+      }
+      const error = wrapAngleRad(Math.atan2(-dx, -dz) - driver.trackYawRad);
+      return clamp(-error * 0.85, -MAX_AUTOPILOT_BANK_RAD, MAX_AUTOPILOT_BANK_RAD);
+    }
+    if (!tour) return null;
     let desiredYaw = headingHoldRad;
     if (desiredYaw === null) {
       const target = GRAND_TOUR_WAYPOINTS[waypointIndex] ?? GRAND_TOUR_WAYPOINTS[0];
@@ -338,6 +368,28 @@ export function createGuidedFlight(
     setRegion(initialRegion);
   }
 
+  function setRoute(points: readonly RoutePoint[] | null, id: string | null): void {
+    route = points && points.length > 0 ? points : null;
+    routeId = route ? id : null;
+    routeFixIndex = 0;
+    routeComplete = false;
+    if (route) {
+      const first = route[0];
+      if (first) {
+        headingHoldRad = yawRadFromHeadingDeg(
+          (Math.atan2(-(first.x - pose.x), -(first.z - pose.z)) * 180) / Math.PI,
+        );
+      }
+    }
+    syncTelemetry(Math.max(0, sampleElevation(pose.x, pose.z)), output.loadFactor ?? 1);
+  }
+
+  function getRouteComplete(): boolean {
+    const done = routeComplete;
+    routeComplete = false;
+    return done;
+  }
+
   return {
     pose,
     telemetry,
@@ -377,5 +429,7 @@ export function createGuidedFlight(
     setFlaps,
     setTargetAltitude,
     getAltitudeState,
+    setRoute,
+    getRouteComplete,
   };
 }

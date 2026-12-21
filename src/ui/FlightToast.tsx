@@ -59,6 +59,8 @@ function describe(
         detail: spec.callsign,
       };
     }
+    case 'route':
+      return { tag: t('route.title'), label: t('route.complete'), detail: event.name };
     case 'photo':
       return {
         tag: <Check size={17} />,

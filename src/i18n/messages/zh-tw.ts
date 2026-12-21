@@ -132,6 +132,16 @@ export const messages = {
   map: {
     title: '世界地圖',
     hint: '點擊地圖飛往該處',
+    expand: '放大地圖',
+    close: '關閉地圖',
+    flyHere: '飛往這裡',
+    zoomIn: '放大',
+    zoomOut: '縮小',
+  },
+  route: {
+    title: '飛行航線',
+    start: '飛這條航線',
+    complete: '航線完成',
   },
   notice: {
     saved: '已儲存至相簿',

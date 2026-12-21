@@ -132,6 +132,16 @@ export const messages = {
   map: {
     title: '世界地図',
     hint: '地図をクリックしてその場所へ飛ぶ',
+    expand: '地図を拡大',
+    close: '地図を閉じる',
+    flyHere: 'ここへ飛ぶ',
+    zoomIn: '拡大',
+    zoomOut: '縮小',
+  },
+  route: {
+    title: 'フライトルート',
+    start: 'このルートを飛ぶ',
+    complete: 'ルート完了',
   },
   notice: {
     saved: 'アルバムに保存しました',

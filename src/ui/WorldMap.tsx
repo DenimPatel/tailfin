@@ -7,7 +7,9 @@ import {
   type PointerEvent,
 } from 'react';
 import { Button } from '@ui-sdk/react/button';
+import { Maximize } from 'lucide-react';
 import { useUi } from '@/i18n/LanguageProvider';
+import type { FlightRoute } from '@/navigation';
 import { LAND_PATHS } from './world-map-data';
 import './world-map.css';
 
@@ -32,19 +34,64 @@ export function fromMapPoint(x: number, y: number): { lat: number; lon: number }
   return { lat, lon };
 }
 
+/** Polyline segments for a route, split where a leg crosses the antimeridian. */
+export function routeSegments(route: FlightRoute): string[] {
+  const points = route.fixes.map((fix) => toMapPoint(fix.lat, fix.lon));
+  const first = points[0];
+  if (!first) return [];
+  const segments: string[] = [];
+  let current = `M${first.x} ${first.y}`;
+  for (let index = 1; index < points.length; index += 1) {
+    const from = points[index - 1];
+    const to = points[index];
+    if (!from || !to) continue;
+    const dx = to.x - from.x;
+    if (Math.abs(dx) > MAP_WIDTH / 2) {
+      // The short way round crosses the antimeridian: leave at the edge nearest the
+      // departure point and re-enter at the opposite edge.
+      const exit = dx > 0 ? 0 : MAP_WIDTH;
+      const enter = exit === MAP_WIDTH ? 0 : MAP_WIDTH;
+      current += ` L${exit} ${to.y}`;
+      segments.push(current);
+      current = `M${enter} ${to.y} L${to.x} ${to.y}`;
+    } else {
+      current += ` L${to.x} ${to.y}`;
+    }
+  }
+  segments.push(current);
+  return segments;
+}
+
 export interface WorldMapProps {
   readonly lat: number;
   readonly lon: number;
   readonly headingDeg: number;
   readonly onFly: (lat: number, lon: number) => void;
+  readonly route?: FlightRoute | null;
+  readonly routeFixIndex?: number | null;
+  readonly onExpand?: () => void;
 }
 
-export function WorldMap({ lat, lon, headingDeg, onFly }: WorldMapProps) {
+export function WorldMap({
+  lat,
+  lon,
+  headingDeg,
+  onFly,
+  route = null,
+  routeFixIndex = null,
+  onExpand,
+}: WorldMapProps) {
   const { t } = useUi();
   const svgRef = useRef<SVGSVGElement>(null);
   const [aim, setAim] = useState<MapPoint | null>(null);
   const [hover, setHover] = useState<MapPoint | null>(null);
   const land = useMemo(() => LAND_PATHS.map((d, index) => <path key={index} d={d} />), []);
+  const segments = useMemo(() => (route ? routeSegments(route) : []), [route]);
+  const fixes = useMemo(
+    () =>
+      route ? route.fixes.map((fix) => ({ id: fix.id, ...toMapPoint(fix.lat, fix.lon) })) : [],
+    [route],
+  );
   const plane = toMapPoint(lat, lon);
 
   // The SVG stretches the viewBox to its own box (preserveAspectRatio="none"), so the
@@ -115,39 +162,71 @@ export function WorldMap({ lat, lon, headingDeg, onFly }: WorldMapProps) {
 
   const cursor = aim ?? hover;
   return (
-    <Button
-      className="tf-worldmap"
-      title={t('map.hint')}
-      aria-label={t('map.title')}
-      onClick={onClick}
-      onKeyDown={onKeyDown}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
-      onFocus={() => setAim((old) => old ?? plane)}
-      onBlur={() => setAim(null)}
-    >
-      <svg
-        ref={svgRef}
-        className="tf-worldmap-svg"
-        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        focusable="false"
+    <div className="tf-worldmap">
+      <Button
+        className="tf-worldmap-map"
+        title={t('map.hint')}
+        aria-label={t('map.title')}
+        onClick={onClick}
+        onKeyDown={onKeyDown}
+        onPointerMove={onPointerMove}
+        onPointerLeave={onPointerLeave}
+        onFocus={() => setAim((old) => old ?? plane)}
+        onBlur={() => setAim(null)}
       >
-        <g className="tf-worldmap-land">{land}</g>
-        {cursor && (
-          <g className="tf-worldmap-aim" transform={`translate(${cursor.x} ${cursor.y})`}>
-            <path d="M-6 0H-2M2 0H6M0 -6V-2M0 2V6" />
-            <circle r="1.6" />
-          </g>
-        )}
-        <g
-          className="tf-worldmap-plane"
-          transform={`translate(${plane.x} ${plane.y}) rotate(${headingDeg})`}
+        <svg
+          ref={svgRef}
+          className="tf-worldmap-svg"
+          viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
         >
-          <path d="M0 -7 L4 5 L0 3 L-4 5 Z" />
-        </g>
-      </svg>
-    </Button>
+          <g className="tf-worldmap-land">{land}</g>
+          {segments.length > 0 && (
+            <g className="tf-worldmap-route">
+              {segments.map((d, index) => (
+                <path key={index} d={d} />
+              ))}
+            </g>
+          )}
+          {fixes.map((fix, index) => (
+            <circle
+              key={fix.id}
+              className={
+                index === routeFixIndex
+                  ? 'tf-worldmap-fix tf-worldmap-fix-active'
+                  : 'tf-worldmap-fix'
+              }
+              cx={fix.x}
+              cy={fix.y}
+              r={index === routeFixIndex ? 2.6 : 1.4}
+            />
+          ))}
+          {cursor && (
+            <g className="tf-worldmap-aim" transform={`translate(${cursor.x} ${cursor.y})`}>
+              <path d="M-6 0H-2M2 0H6M0 -6V-2M0 2V6" />
+              <circle r="1.6" />
+            </g>
+          )}
+          <g
+            className="tf-worldmap-plane"
+            transform={`translate(${plane.x} ${plane.y}) rotate(${headingDeg})`}
+          >
+            <path d="M0 -7 L4 5 L0 3 L-4 5 Z" />
+          </g>
+        </svg>
+      </Button>
+      {onExpand && (
+        <Button
+          className="tf-worldmap-expand"
+          title={t('map.expand')}
+          aria-label={t('map.expand')}
+          onClick={onExpand}
+        >
+          <Maximize size={12} />
+        </Button>
+      )}
+    </div>
   );
 }

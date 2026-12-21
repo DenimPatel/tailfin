@@ -132,6 +132,16 @@ export const messages = {
   map: {
     title: 'World map',
     hint: 'Click the map to fly there',
+    expand: 'Expand map',
+    close: 'Close map',
+    flyHere: 'Fly here',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+  },
+  route: {
+    title: 'Flight routes',
+    start: 'Fly this route',
+    complete: 'Route complete',
   },
   notice: {
     saved: 'Saved to album',

@@ -28,7 +28,8 @@ import { photograph } from '@/capture/flight-album';
 import { FlightMenu, type Page } from './menu/FlightMenu';
 import type { OptionProps } from './menu/FlightOptions';
 import { WorldMap } from './WorldMap';
-import { formatLatLon } from '@/navigation';
+import { ExpandedMap } from './ExpandedMap';
+import { findRoute, formatLatLon } from '@/navigation';
 import './hub.css';
 import './menu/menu.css';
 import './atlas/atlas.css';
@@ -101,6 +102,18 @@ interface HubProps extends OptionProps {
 export function FlightHub(props: HubProps) {
   const { t, format } = useUi();
   const { handle, params, quality, radio, nav, toast, notify, telemetry } = props;
+  const [mapOpen, setMapOpen] = useState(false);
+  const route = telemetry.routeId ? (findRoute(telemetry.routeId) ?? null) : null;
+  const flyTo = useCallback(
+    (lat: number, lon: number) =>
+      handle.teleportToLocation({
+        lat,
+        lon,
+        headingDeg: telemetry.headingDeg,
+        label: formatLatLon(lat, lon, 2),
+      }),
+    [handle, telemetry.headingDeg],
+  );
   const { chrome, viewportControls } = useFlightContext();
   const vp = useViewportControls(viewportControls);
   const [page, setPage] = useState<Page>('atlas');
@@ -260,14 +273,21 @@ export function FlightHub(props: HubProps) {
               lat={telemetry.lat}
               lon={telemetry.lon}
               headingDeg={telemetry.headingDeg}
-              onFly={(lat, lon) =>
-                handle.teleportToLocation({
-                  lat,
-                  lon,
-                  headingDeg: telemetry.headingDeg,
-                  label: formatLatLon(lat, lon, 2),
-                })
-              }
+              route={route}
+              routeFixIndex={telemetry.routeFixIndex}
+              onExpand={() => setMapOpen(true)}
+              onFly={flyTo}
+            />
+          )}
+          {mapOpen && (
+            <ExpandedMap
+              lat={telemetry.lat}
+              lon={telemetry.lon}
+              headingDeg={telemetry.headingDeg}
+              route={route}
+              routeFixIndex={telemetry.routeFixIndex}
+              onFly={flyTo}
+              onClose={() => setMapOpen(false)}
             />
           )}
           {vp.paused && (

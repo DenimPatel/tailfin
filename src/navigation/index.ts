@@ -27,3 +27,13 @@ export {
   resolveInitialLocationMeta,
   type QuickJumpPreset,
 } from './region-presets';
+
+export {
+  FLIGHT_ROUTES,
+  findRoute,
+  routeBearingDeg,
+  routeDistanceM,
+  type FlightRoute,
+  type RouteFix,
+  type RouteFixKind,
+} from './routes.catalog';

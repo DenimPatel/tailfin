@@ -136,6 +136,16 @@ export const messages = {
   map: {
     title: 'Wereldkaart',
     hint: 'Klik op de kaart om daarheen te vliegen',
+    expand: 'Kaart vergroten',
+    close: 'Kaart sluiten',
+    flyHere: 'Hierheen vliegen',
+    zoomIn: 'Inzoomen',
+    zoomOut: 'Uitzoomen',
+  },
+  route: {
+    title: 'Vluchtroutes',
+    start: 'Deze route vliegen',
+    complete: 'Route voltooid',
   },
   notice: {
     saved: 'In album opgeslagen',
